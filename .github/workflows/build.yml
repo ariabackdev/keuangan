@@ -1,0 +1,32 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # repo cuma berisi lib/ dan test/; bikin sisa project Flutter di server
+      - name: Scaffold project
+        run: |
+          flutter create --project-name keuangan --platforms android .
+          git checkout -- lib test
+          flutter pub add shared_preferences
+
+      - run: flutter test
+
+      - run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keuangan-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
